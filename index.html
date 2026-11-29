@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Scout // Live</title>
+<style>
+  html,body{margin:0;background:#070a0e;color:#e9eef5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px 8px 24px}
+  .eas{--ink:#e9eef5;--dim:#8894a4;--line:#1c242f;--panel:#0c1117;--panel2:#121a24;--amber:#f5a524;--red:#ff3b30;--green:#2fd18b;--cyan:#37c5e0;
+    background:#070a0e;color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:420px;margin:0 auto;overflow:hidden;font-size:12px;line-height:1.45}
+  .eas *{box-sizing:border-box}
+  .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .brand{font-weight:500;letter-spacing:.14em;font-size:12px;color:#fff}.brand b{color:var(--amber)}
+  .loc{font-size:9px;color:var(--dim);margin-top:1px}
+  .stat{margin-left:auto;text-align:right;font-size:8px;letter-spacing:.1em;color:var(--dim)}
+  .stat b{display:block;font-size:9px;font-weight:500;padding:2px 5px;border-radius:3px;margin-bottom:2px}
+  .stat b.live{background:#0f2419;color:var(--green);border:1px solid #1f5c3a}
+  .stat b.cache{background:#1a1408;color:var(--amber);border:1px solid #4a3410}
+  .row2{display:flex;gap:6px;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--line)}
+  .row2 button{flex:1;background:#1a222c;border:1px solid #28323f;color:var(--ink);font:inherit;font-size:9px;letter-spacing:.06em;padding:8px 4px;border-radius:5px;cursor:pointer}
+  .row2 button.on{background:#12301f;border-color:#1f5c3a;color:var(--green)}
+  .threat{display:flex;align-items:center;gap:7px;padding:7px 12px;background:var(--panel2);border-bottom:1px solid var(--line)}
+  .threat .l{font-size:8px;letter-spacing:.12em;color:var(--dim)}
+  .segs{display:flex;gap:2px;flex:1}.segs i{flex:1;height:5px;border-radius:1px;background:#1e2833}
+  .segs i.a{background:var(--green)}.segs i.b{background:#e8d13a}.segs i.c{background:var(--amber)}.segs i.d{background:#ef4a2b}.segs i.e{background:var(--red)}
+  .lvl{font-size:9px;font-weight:500;min-width:70px;text-align:right;color:var(--green)}
+  .mapw{position:relative;background:#05080c}
+  #map{width:100%;height:250px;background:#05080c}
+  .playbar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--panel2);border-bottom:1px solid var(--line);font-size:9px;color:var(--dim)}
+  .playbar button{background:#1a222c;border:1px solid #28323f;color:var(--ink);font:inherit;font-size:9px;padding:6px 8px;border-radius:4px;cursor:pointer}
+  .playbar input{flex:1;accent-color:#37c5e0}
+  .sec{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .sec h3{margin:0 0 7px;font-size:9px;letter-spacing:.13em;color:var(--dim);font-weight:500;display:flex;justify-content:space-between}
+  .sec h3 span{color:var(--green);font-size:8px}
+  .ac{border-left:3px solid #55606e;background:#10161d;border-radius:0 8px 8px 0;padding:9px 10px;margin-bottom:7px}
+  .ac.sev{border-left-color:var(--amber);background:#1a1408}
+  .ac.ext{border-left-color:var(--red);background:#200c0b}
+  .ac .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+  .ac .t{font-size:11px;font-weight:500;letter-spacing:.02em}
+  .ac.ext .t{color:#ff6b60}.ac.sev .t{color:var(--amber)}
+  .ac .ex{font-size:8.5px;color:var(--dim);white-space:nowrap}
+  .ac .chips{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+  .ac .c{font-size:7.5px;letter-spacing:.08em;padding:1px 4px;border-radius:2px;background:#1a222c;color:var(--dim)}
+  .ac .c.eas{background:var(--red);color:#fff}
+  .ac .c.sig{background:#3a1a3f;color:#e9a6f5}
+  .ac p{margin:5px 0 0;font-size:10px;color:#c2cedb}
+  .ac .src{font-size:8px;color:var(--dim);margin-top:5px}
+  .empty{font-size:10px;color:var(--dim);padding:6px 0}
+  .det{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+  .d{background:var(--panel);padding:7px 9px;display:flex;justify-content:space-between;align-items:center;font-size:8.5px;color:var(--dim)}
+  .d b{font-size:7.5px;letter-spacing:.08em;color:var(--green);border:1px solid #1f5c3a;background:#0f2419;border-radius:3px;padding:1px 4px;font-weight:500}
+  .d b.r{color:#ff8a80;border-color:#5a2020;background:#200c0b}
+  .hz{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}
+  .hz .h{flex:0 0 auto;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 8px;text-align:center;min-width:52px}
+  .hz .h .tm{font-size:8px;color:var(--dim)}.hz .h .tp{font-size:12px;font-weight:500;margin:2px 0}
+  .hz .h .wd{font-size:7.5px;color:var(--dim)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+  .cl{background:var(--panel);padding:7px 9px}.cl .k{font-size:8px;letter-spacing:.1em;color:var(--dim)}.cl .v{font-size:12px;font-weight:500;margin-top:1px}
+  .cl .v.a{color:var(--amber)}.cl .v.c{color:var(--cyan)}
+  .ft{padding:8px 12px;background:var(--panel);font-size:7.5px;color:var(--dim);display:flex;justify-content:space-between;gap:6px}
+  .leaflet-container{font-family:inherit;background:#05080c}.leaflet-control-attribution{display:none}
+  .homepin{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #f5a524;box-shadow:0 0 0 3px rgba(245,165,36,.2)}
+  .note{font-size:9px;color:var(--dim);padding:8px 12px;background:#0f141a;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="eas">
+  <div class="hd">
+    <div><div class="brand">SCOUT<b>//</b>LIVE</div><div class="loc" id="loc">locating…</div></div>
+    <div class="stat"><b class="cache" id="src">CACHED</b>EAS MONITOR</div>
+  </div>
+  <div class="row2">
+    <button id="btnGeo">Use my GPS</button>
+    <button id="btnRef">Refresh now</button>
+    <button class="on" id="btnSiren">Siren on</button>
+  </div>
+  <div class="threat">
+    <span class="l">THREAT</span>
+    <div class="segs" id="segs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <span class="lvl" id="lvl">CLEAR</span>
+  </div>
+  <div id="bannerHost"></div>
+  <div class="mapw"><div id="map"></div></div>
+  <div class="playbar">
+    <button id="btnPlay">Pause</button>
+    <input type="range" id="opa" min="20" max="100" value="70" aria-label="Radar opacity">
+    <span id="frameLbl">radar</span>
+  </div>
+  <div class="sec"><h3>ACTIVE EAS / NWS ALERTS <span id="cnt">0</span></h3><div id="alerts"><div class="empty">Scanning…</div></div></div>
+  <div class="sec"><h3>DETECTORS</h3>
+    <div class="det">
+      <div class="d">Tornado<b id="d-tor">CLEAR</b></div><div class="d">Wind<b id="d-wnd">CLEAR</b></div>
+      <div class="d">Flood<b id="d-flo">CLEAR</b></div><div class="d">Severe storm<b id="d-svr">CLEAR</b></div>
+      <div class="d">Winter<b id="d-wnt">CLEAR</b></div><div class="d">Heat<b id="d-het">CLEAR</b></div>
+      <div class="d">Fog<b id="d-fog">CLEAR</b></div><div class="d">Fire<b id="d-fir">CLEAR</b></div>
+    </div>
+  </div>
+  <div class="sec"><h3>NEXT 12 HOURS</h3><div class="hz" id="hz"></div></div>
+  <div class="grid2">
+    <div class="cl"><div class="k">TEMP</div><div class="v" id="s-t">—</div></div>
+    <div class="cl"><div class="k">DEWPOINT</div><div class="v c" id="s-d">—</div></div>
+    <div class="cl"><div class="k">HUMIDITY</div><div class="v c" id="s-h">—</div></div>
+    <div class="cl"><div class="k">WIND</div><div class="v a" id="s-w">—</div></div>
+    <div class="cl"><div class="k">GUSTS</div><div class="v a" id="s-g">—</div></div>
+    <div class="cl"><div class="k">RAIN CHANCE</div><div class="v c" id="s-p">—</div></div>
+  </div>
+  <div class="note" id="note">Live NWS + RainViewer radar. Falls back to cached data when offline.</div>
+  <div class="ft"><span id="stamp">—</span><span>NWS · RainViewer · EAS/IPAWS</span></div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const S={lat:36.2417,lon:-90.0531,place:'Kennett, MO',siren:true,alerts:[],seen:new Set()};
+
+  const map=L.map('map',{zoomControl:false,attributionControl:false,scrollWheelZoom:false}).setView([S.lat,S.lon],10);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_2nve_1_afe1da6ca18e958f7724fb54',{maxZoom:13}).addTo(map);
+  setTimeout(()=>map.invalidateSize(),150);
+  let home=null;
+  function pin(){ if(home) home.remove(); home=L.marker([S.lat,S.lon],{icon:L.divIcon({className:'',html:'<div class="homepin"></div>',iconSize:[13,13],iconAnchor:[6,6]})}).addTo(map); }
+
+  let ac=null;
+  function siren(){
+    if(!S.siren) return;
+    try{ ac=ac||new (window.AudioContext||window.webkitAudioContext());
+      [0,.45,.9].forEach(t=>{
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.type='square'; o.frequency.setValueAtTime(700,ac.currentTime+t);
+        o.frequency.linearRampToValueAtTime(1050,ac.currentTime+t+.3);
+        g.gain.value=.06; o.connect(g); g.connect(ac.destination);
+        o.start(ac.currentTime+t); o.stop(ac.currentTime+t+.32);
+      });
+    }catch(e){}
+  }
+  function say(t){ if(!S.siren||!window.speechSynthesis) return; const u=new SpeechSynthesisUtterance(t); u.rate=1; speechSynthesis.speak(u); }
+
+  const SEGCLS=['a','a','b','c','d','e','e','e'];
+  function threat(n,label,color){
+    const k=$('segs').children;
+    for(let i=0;i<k.length;i++) k[i].className=i<n?SEGCLS[Math.min(i,7)]:'';
+    $('lvl').textContent=label; $('lvl').style.color=color;
+  }
+  threat(1,'CLEAR','#2fd18b');
+  const RANK={Extreme:4,Severe:3,Moderate:2,Minor:1,Unknown:0};
+
+  async function j(u,ms=9000){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+    try{ const r=await fetch(u,{signal:c.signal,headers:{Accept:'application/geo+json'}}); if(!r.ok) throw 0; return await r.json(); }
+    finally{ clearTimeout(t); }
+  }
+  function place(){ $('loc').textContent=S.place+' · '+S.lat.toFixed(4)+', '+S.lon.toFixed(4); }
+
+  async function loadAll(){
+    pin(); place(); map.setView([S.lat,S.lon],10);
+    let ok=true;
+    try{ const p=await j('https://api.weather.gov/points/'+S.lat.toFixed(4)+','+S.lon.toFixed(4));
+      const rl=p.properties.relativeLocation.properties; S.place=rl.city+', '+rl.state; place();
+      hourly(p.properties.forecastHourly);
+    }catch(e){ ok=false; }
+    try{ const a=await j('https://api.weather.gov/alerts/active?point='+S.lat.toFixed(4)+','+S.lon.toFixed(4));
+      S.alerts=(a.features||[]).map(f=>f.properties); ok=true;
+    }catch(e){ ok=false; S.alerts=JSON.parse(localStorage.getItem('eas_cache')||'[]'); }
+    $('src').textContent=ok?'LIVE':'CACHED'; $('src').className=ok?'live':'cache';
+    $('stamp').textContent='updated '+new Date().toLocaleTimeString('en-US',{hour12:false});
+    if(ok) localStorage.setItem('eas_cache',JSON.stringify(S.alerts));
+    renderAlerts(); radar();
+  }
+
+  function chip(t,cls){ return '<span class="c '+(cls||'')+'">'+t+'</span>'; }
+  function renderAlerts(){
+    const list=S.alerts.slice().sort((a,b)=>(RANK[b.severity]||0)-(RANK[a.severity]||0));
+    $('cnt').textContent=list.length;
+    const host=$('alerts');
+    if(!list.length){ host.innerHTML='<div class="empty">No active alerts for your point. You are clear.</div>'; threat(1,'CLEAR','#2fd18b'); $('bannerHost').innerHTML=''; detReset(); return; }
+    host.innerHTML=list.map(p=>{
+      const sev=RANK[p.severity]||0, cls=sev>=4?'ext':sev>=3?'sev':'';
+      const eas=(p.parameters&&p.parameters.BLOCKCHANNEL||[]).includes('EAS');
+      const sig=/Tornado|Severe|Flood|Hurricane|Extreme/i.test(p.event);
+      const exp=p.expires?new Date(p.expires):null;
+      const left=exp?Math.max(0,Math.round((exp-new Date())/60000)):null;
+      return '<div class="ac '+cls+'"><div class="top"><span class="t">'+p.event+'</span><span class="ex">'+(left!==null?(left>90?Math.round(left/60)+'h left':left+'m left'):'')+'</span></div>'+
+      '<div class="chips">'+chip(p.severity||'Unknown')+(eas?chip('EAS','eas'):'')+(sig?chip('SIGNIFICANT','sig'):'')+chip(p.urgency||'')+'</div>'+
+      '<p>'+(p.headline||p.description||'').split('\n')[0].slice(0,220)+'</p>'+
+      (p.instruction?'<p style="color:#9fb0c2">→ '+p.instruction.split('\n')[0].slice(0,150)+'</p>':'')+
+      '<div class="src">'+p.senderName+' · '+(p.areaDesc||'').slice(0,60)+'</div></div>';
+    }).join('');
+    const has=re=>S.alerts.some(p=>re.test(p.event));
+    const dset=(id,re)=>{ const el=$(id); const on=has(re); el.textContent=on?'ACTIVE':'CLEAR'; el.className=on?'r':''; };
+    dset('d-tor',/Tornado/i); dset('d-wnd',/Wind/i); dset('d-flo',/Flood/i); dset('d-svr',/Severe Thunderstorm/i);
+    dset('d-wnt',/Winter|Ice|Snow|Blizzard/i); dset('d-het',/Heat/i); dset('d-fog',/Fog/i); dset('d-fir',/Fire|Red Flag/i);
+    const tor=S.alerts.some(p=>/Tornado Warning/i.test(p.event));
+    const max=Math.max(0,...list.map(p=>RANK[p.severity]||0));
+    if(tor) threat(8,'TORNADO','#ff6b60');
+    else if(max>=4) threat(7,'EXTREME','#ff6b60');
+    else if(max>=3) threat(5,'SEVERE','#ff6b60');
+    else if(max>=2) threat(4,'ELEVATED','#f5a524');
+    else threat(3,'GUARDED','#f5a524');
+    const top=list[0];
+    $('bannerHost').innerHTML='<div class="sec" style="padding:8px 12px;background:#200c0b"><div style="font-size:9px;letter-spacing:.1em;color:#ff9d95">'+top.event.toUpperCase()+'</div><div style="font-size:10px;color:#ffd9d5;margin-top:2px">'+(top.headline||'').slice(0,120)+'</div></div>';
+    list.forEach(p=>{
+      const k=p.id||p.event+p.sent;
+      if(!S.seen.has(k)){ S.seen.add(k); if((RANK[p.severity]||0)>=3){ siren(); say(p.event+'. '+(p.headline||'')); } }
+    });
+  }
+  function detReset(){ ['d-tor','d-wnd','d-flo','d-svr','d-wnt','d-het','d-fog','d-fir'].forEach(i=>{$(i).textContent='CLEAR';$(i).className='';}); }
+
+  const layers=[]; let idx=0,timer=null,playing=true;
+  async function radar(){
+    try{
+      const m=await j('https://api.rainviewer.com/public/weather-maps.json');
+      const frames=(m.radar.past||[]).slice(-8);
+      layers.forEach(l=>map.removeLayer(l)); layers.length=0;
+      frames.forEach(f=>{ const l=L.tileLayer('https://tilecache.rainviewer.com'+f.path+'/256/{z}/{x}/{y}/4/1_1.png',{opacity:0,zIndex:250,maxZoom:13}); l.addTo(map); layers.push(l); });
+      idx=layers.length-1;
+      layers.forEach((l,i)=>l.setOpacity(i===idx?0.7:0));
+      start();
+      $('note').textContent='Live radar: RainViewer, last '+(frames.length*10)+' min. Alerts: api.weather.gov (NWS/IPAWS).';
+    }catch(e){ $('note').textContent='Radar unavailable right now — alerts still live.'; }
+  }
+  function start(){ if(timer) clearInterval(timer); timer=setInterval(()=>{
+    if(!playing||!layers.length) return;
+    layers[idx].setOpacity(0); idx=(idx+1)%layers.length; layers[idx].setOpacity(0.7);
+    $('frameLbl').textContent='frame '+(idx+1)+'/'+layers.length;
+  },450); }
+
+  async function hourly(url){
+    try{ const h=await j(url), p=h.properties.periods.slice(0,12);
+      $('hz').innerHTML=p.map(x=>'<div class="h"><div class="tm">'+new Date(x.startTime).toLocaleTimeString('en-US',{hour:'numeric'})+'</div><div class="tp">'+x.temperature+'°</div><div class="wd">'+x.windSpeed+' '+x.windDirection+'</div></div>').join('');
+      const n=p[0];
+      $('s-t').textContent=n.temperature+'°';
+      $('s-d').textContent=(n.dewpoint&&n.dewpoint.value!=null?Math.round(n.dewpoint.value*9/5+32)+'°':'—');
+      $('s-h').textContent=(n.relativeHumidity&&n.relativeHumidity.value!=null?Math.round(n.relativeHumidity.value)+'%':'—');
+      $('s-w').textContent=n.windSpeed.replace(' to ','-').replace(' mph','');
+      $('s-g').textContent=(n.windGust?n.windGust.replace(' mph',''):'—');
+      $('s-p').textContent=((n.probabilityOfPrecipitation&&n.probabilityOfPrecipitation.value)||0)+'%';
+    }catch(e){}
+  }
+
+  $('btnRef').onclick=loadAll;
+  $('btnPlay').onclick=e=>{ playing=!playing; e.target.textContent=playing?'Pause':'Play'; };
+  $('opa').oninput=e=>{ if(layers[idx]) layers[idx].setOpacity(e.target.value/100); };
+  $('btnSiren').onclick=e=>{ S.siren=!S.siren; e.target.classList.toggle('on',S.siren); e.target.textContent=S.siren?'Siren on':'Siren off'; if(!S.siren&&window.speechSynthesis) speechSynthesis.cancel(); };
+  $('btnGeo').onclick=()=>{
+    if(!navigator.geolocation) return;
+    $('loc').textContent='getting GPS…';
+    navigator.geolocation.getCurrentPosition(p=>{ S.lat=p.coords.latitude; S.lon=p.coords.longitude; loadAll(); },
+      ()=>{ $('loc').textContent=S.place+' (GPS denied)'; },{timeout:8000,maximumAge:60000});
+  };
+
+  S.alerts=JSON.parse(localStorage.getItem('eas_cache')||'[]');
+  if(S.alerts.length) renderAlerts();
+  place();
+  if(navigator.geolocation) navigator.geolocation.getCurrentPosition(
+    p=>{ S.lat=p.coords.latitude; S.lon=p.coords.longitude; loadAll(); },
+    ()=>loadAll(),{timeout:7000,maximumAge:300000});
+  else loadAll();
+  setInterval(loadAll,60000);
+})();
+</script>
+</body>
+</html>
